@@ -72,6 +72,8 @@ static void cb_color_change(girara_session_t* session, const char* name, girara_
     parse_color(&zathura->ui.colors.highlight_color_active, string_value);
   } else if (g_strcmp0(name, "visual-caret-color") == 0) {
     parse_color(&zathura->ui.colors.visual_caret_color, string_value);
+  } else if (g_strcmp0(name, "reading-guide-color") == 0) {
+    parse_color(&zathura->ui.colors.reading_guide_color, string_value);
   } else if (g_strcmp0(name, "recolor-darkcolor") == 0) {
     if (zathura->ui.document_widget != NULL) {
       zathura_document_widget_set_recolor_colors(zathura->ui.document_widget, NULL, string_value);
@@ -304,6 +306,10 @@ static void add_default_shortcuts(girara_session_t* gsession, girara_mode_t mode
   girara_shortcut_add(gsession, 0, GDK_KEY_v, NULL, sc_visual, mode, DEFAULT, NULL);
   girara_shortcut_add(gsession, 0, GDK_KEY_V, NULL, sc_visual, mode, LINEWISE, NULL);
   girara_shortcut_add(gsession, 0, 0, "gv", sc_visual_reselect, mode, 0, NULL);
+
+  girara_shortcut_add(gsession, 0, GDK_KEY_parenright, NULL, sc_reading_guide, mode, NEXT, NULL);
+  girara_shortcut_add(gsession, 0, GDK_KEY_parenleft, NULL, sc_reading_guide, mode, PREVIOUS, NULL);
+  girara_shortcut_add(gsession, 0, 0, "gs", sc_reading_guide, mode, TOGGLE, NULL);
   girara_shortcut_add(gsession, 0, GDK_KEY_O, NULL, sc_focus_inputbar, mode, APPEND_FILEPATH, ":open ");
 
   girara_shortcut_add(gsession, 0, GDK_KEY_f, NULL, sc_follow, mode, 0, NULL);
@@ -543,6 +549,9 @@ void config_load_default(zathura_t* zathura) {
   girara_setting_add(gsession, "visual-caret-color",    NULL,         STRING, false, _("Color of the caret in visual mode"), cb_color_change, NULL);
   int_value = 150;
   girara_setting_add(gsession, "visual-flash-duration", &int_value,   INT,    false, _("Milliseconds to highlight text or an image copied in visual mode"), NULL, NULL);
+  bool_value = true;
+  girara_setting_add(gsession, "reading-guide",         &bool_value,  BOOLEAN, false, _("Highlight one sentence when a document is opened"), NULL, NULL);
+  girara_setting_add(gsession, "reading-guide-color",   NULL,         STRING, false, _("Color of the sentence the reading guide highlights"), cb_color_change, NULL);
   girara_setting_add(gsession, "render-loading-bg",     NULL,         STRING, false, _("'Loading ...' background color"), cb_color_change, NULL);
   girara_setting_add(gsession, "render-loading-fg",     NULL,         STRING, false, _("'Loading ...' foreground color"), cb_color_change, NULL);
 
@@ -633,6 +642,7 @@ void config_load_default(zathura_t* zathura) {
   girara_setting_set(gsession, "highlight-fg", "rgba(0,0,0,0.5)");
   girara_setting_set(gsession, "highlight-active-color", "rgba(0,188,0,0.5)");
   girara_setting_set(gsession, "visual-caret-color", "rgba(255,128,0,0.7)");
+  girara_setting_set(gsession, "reading-guide-color", "rgba(0,200,0,0.3)");
   girara_setting_set(gsession, "render-loading-bg", "#FFFFFF");
   girara_setting_set(gsession, "render-loading-fg", "#000000");
   girara_setting_set(gsession, "signature-success-color", "rgba(18%,80%,33%,0.9)");
@@ -889,6 +899,7 @@ void config_load_default(zathura_t* zathura) {
   girara_shortcut_mapping_add(gsession, "toggle_page_mode",         sc_toggle_page_mode);
   girara_shortcut_mapping_add(gsession, "toggle_presentation",      sc_toggle_presentation);
   girara_shortcut_mapping_add(gsession, "toggle_single_page_mode",  sc_toggle_single_page_mode);
+  girara_shortcut_mapping_add(gsession, "reading_guide",            sc_reading_guide);
   girara_shortcut_mapping_add(gsession, "visual",                   sc_visual);
   girara_shortcut_mapping_add(gsession, "visual_exit",              sc_visual_exit);
   girara_shortcut_mapping_add(gsession, "visual_find",              sc_visual_find);

@@ -55,6 +55,17 @@ test('visual', visual,
   env: env
 )
 
+reading = executable('test_reading', files('test_reading.c'),
+  dependencies: build_dependencies + test_dependencies,
+  include_directories: include_directories,
+  c_args: defines + flags
+)
+test('reading', reading,
+  timeout: 60*60,
+  protocol: 'tap',
+  env: env
+)
+
 xvfb = find_program('xvfb-run', required: get_option('tests-x11'))
 weston = find_program('weston', required: get_option('tests-wayland'))
 if xvfb.found() or weston.found()

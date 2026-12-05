@@ -524,6 +524,17 @@ bool sc_visual_reselect(girara_session_t* session, girara_argument_t* argument, 
 bool sc_visual_jump(girara_session_t* session, girara_argument_t* argument, girara_event_t* event, unsigned int t);
 
 /**
+ * Move the reading guide, which highlights one sentence, to the next or the previous sentence, or show or hide it
+ *
+ * @param session The used girara session
+ * @param argument The used argument
+ * @param event Girara event
+ * @param t Number of executions
+ * @return true if no error occurred otherwise false
+ */
+bool sc_reading_guide(girara_session_t* session, girara_argument_t* argument, girara_event_t* event, unsigned int t);
+
+/**
  * Apply equal page mode to all pages
  *
  * @param zathura The zathura session

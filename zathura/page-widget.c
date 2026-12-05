@@ -60,6 +60,8 @@ typedef struct zathura_page_widget_private_s {
     girara_list_t* flash;      /**< List of rectangles of text that was just copied */
   } visual;
 
+  girara_list_t* reading; /**< List of rectangles of the sentence the reading guide highlights */
+
   struct {
     girara_list_t* list;      /**< List of images on the page */
     bool retrieved;           /**< True if we already tried to retrieve the list of images */
@@ -248,6 +250,7 @@ static void zathura_page_widget_init(ZathuraPageWidget* widget) {
   priv->visual.draw_caret = false;
   priv->visual.labels     = NULL;
   priv->visual.flash      = NULL;
+  priv->reading           = NULL;
 
   priv->images.list      = NULL;
   priv->images.retrieved = false;
@@ -351,6 +354,7 @@ static void zathura_page_widget_finalize(GObject* object) {
   girara_list_free(priv->visual.list);
   girara_list_free(priv->visual.labels);
   girara_list_free(priv->visual.flash);
+  girara_list_free(priv->reading);
   girara_list_free(priv->images.list);
   girara_list_free(priv->selection.list);
 
@@ -774,6 +778,18 @@ static void cb_page_draw(GtkDrawingArea* GIRARA_UNUSED(area), cairo_t* cairo, in
         cairo_rectangle(cairo, rectangle.x1, rectangle.y1, rectangle.x2 - rectangle.x1, rectangle.y2 - rectangle.y1);
         cairo_fill(cairo);
       }
+    }
+    /* the sentence of the reading guide. The rectangles of its lines can overlap, so they are filled together. */
+    if (priv->reading != NULL) {
+      const GdkRGBA color = priv->zathura->ui.colors.reading_guide_color;
+      cairo_set_source_rgba(cairo, color.red, color.green, color.blue, color.alpha);
+      for (size_t idx = 0; idx != girara_list_size(priv->reading); ++idx) {
+        zathura_rectangle_t* rect     = girara_list_nth(priv->reading, idx);
+        zathura_rectangle_t rectangle = zathura_page_widget_recalc_rectangle(ZATHURA_PAGE_WIDGET(widget), *rect);
+        cairo_rectangle(cairo, fmin(rectangle.x1, rectangle.x2), fmin(rectangle.y1, rectangle.y2),
+                        fabs(rectangle.x2 - rectangle.x1), fabs(rectangle.y2 - rectangle.y1));
+      }
+      cairo_fill(cairo);
     }
     /* the keyboard selection, and the flash of text that was just copied, in the color of selected text */
     girara_list_t* const visual_layers[] = {priv->visual.list, priv->visual.flash};
@@ -1304,7 +1320,17 @@ void zathura_page_widget_set_flash(ZathuraPageWidget* widget, girara_list_t* fla
 
   ZathuraPageWidgetPrivate* priv = zathura_page_widget_get_instance_private(widget);
   girara_list_free(priv->visual.flash);
+  girara_list_free(priv->reading);
   priv->visual.flash = flash;
+  zathura_page_widget_redraw_canvas(widget);
+}
+
+void zathura_page_widget_set_reading(ZathuraPageWidget* widget, girara_list_t* reading) {
+  g_return_if_fail(widget != NULL);
+
+  ZathuraPageWidgetPrivate* priv = zathura_page_widget_get_instance_private(widget);
+  girara_list_free(priv->reading);
+  priv->reading = reading;
   zathura_page_widget_redraw_canvas(widget);
 }
 

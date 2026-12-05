@@ -135,6 +135,7 @@ struct zathura_s {
       GdkRGBA signature_warning;      /**> Color for highlighing  signatures with warnings */
       GdkRGBA signature_error;        /**> Color for highlighing invalid signatures */
       GdkRGBA visual_caret_color;     /**< Color of the caret in visual mode */
+      GdkRGBA reading_guide_color;    /**< Color of the sentence the reading guide highlights */
     } colors;
 
     GtkWidget* view;                            /**< Scrolled Window */
@@ -198,6 +199,7 @@ struct zathura_s {
   struct zathura_visual_last_s* visual_last;   /**< Last keyboard selection, for gv */
   struct zathura_visual_mouse_s* visual_mouse; /**< Mouse selection over several pages */
   struct zathura_visual_flash_s* visual_flash; /**< Flash of text that was just copied */
+  struct zathura_reading_s* reading;           /**< Reading guide, NULL if it is hidden */
 
   struct {
     girara_list_t* bookmarks; /**< bookmarks */

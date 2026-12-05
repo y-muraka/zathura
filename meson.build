@@ -146,6 +146,7 @@ sources = files(
   'zathura/page-widget.c',
   'zathura/plugin.c',
   'zathura/print.c',
+  'zathura/reading.c',
   'zathura/render.c',
   'zathura/shortcuts.c',
   'zathura/synctex.c',

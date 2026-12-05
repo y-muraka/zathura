@@ -34,6 +34,7 @@
 #include "document-widget.h"
 #include "shortcuts.h"
 #include "utils.h"
+#include "reading.h"
 #include "visual.h"
 #include "marks.h"
 #include "page.h"
@@ -1072,6 +1073,8 @@ static void document_view_install(zathura_t* zathura, document_view_t* pending, 
   if (replacing && zathura->global.search_string && zathura->global.are_search_results_highlighted) {
     zathura->sync.reload_search_source = g_idle_add_full(G_PRIORITY_LOW + 10, reload_search, zathura, NULL);
   }
+
+  zathura_reading_document_opened(zathura);
 }
 
 static void document_replacement_disconnect(ZathuraDocumentWidget* widget, zathura_t* zathura) {
@@ -1616,6 +1619,7 @@ static void document_stop(zathura_t* zathura) {
   zathura->ui.inputbar_adjust_mode = ZATHURA_ADJUST_NONE;
 
   zathura_visual_reset(zathura);
+  zathura_reading_reset(zathura);
 
   if (zathura->ui.document_widget != NULL) {
     zathura_document_widget_stop(zathura->ui.document_widget);

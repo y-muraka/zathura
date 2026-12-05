@@ -376,6 +376,14 @@ They can also be combined with modifiers:
 
     Show or hide statusbar.
 
+  * ``reading_guide``
+
+    Move the reading guide, which highlights one sentence of the document.
+    Pass ``next`` or ``previous`` to highlight the following or the preceding
+    sentence and scroll to it; if the highlighted sentence is not in view, the
+    first sentence in view is highlighted instead. Pass ``toggle`` to show or
+    hide the reading guide. The default bindings are ), ( and gs.
+
   * ``visual``
 
     Enter visual mode to select text with the keyboard. Without argument it
@@ -815,6 +823,19 @@ The settings described here can be changed with ``set``.
 
   * Value type: String
   * Default value: rgba(0,0,0,0.5)
+
+*reading-guide*
+  Defines if one sentence is highlighted when a document is opened, to make
+  the text easier to follow. See the shortcut function ``reading_guide``.
+
+  * Value type: Boolean
+  * Default value: true
+
+*reading-guide-color*
+  Defines the color of the sentence that the reading guide highlights.
+
+  * Value type: String
+  * Default value: rgba(0,200,0,0.3)
 
 *visual-caret-color*
   Defines the color of the caret in visual mode.

@@ -27,6 +27,7 @@
 #include "print.h"
 #include "render.h"
 #include "utils.h"
+#include "reading.h"
 #include "visual.h"
 #include "zathura.h"
 
@@ -2022,5 +2023,26 @@ bool sc_visual_jump(girara_session_t* session, girara_argument_t* UNUSED(argumen
   zathura_t* zathura = session->global.data;
 
   zathura_visual_jump(zathura);
+  return false;
+}
+
+bool sc_reading_guide(girara_session_t* session, girara_argument_t* argument, girara_event_t* UNUSED(event),
+                      unsigned int t) {
+  g_return_val_if_fail(session != NULL, false);
+  g_return_val_if_fail(session->global.data != NULL, false);
+  g_return_val_if_fail(argument != NULL, false);
+  zathura_t* zathura = session->global.data;
+
+  switch (argument->n) {
+  case NEXT:
+    zathura_reading_move(zathura, true, t);
+    break;
+  case PREVIOUS:
+    zathura_reading_move(zathura, false, t);
+    break;
+  default:
+    zathura_reading_toggle(zathura);
+    break;
+  }
   return false;
 }

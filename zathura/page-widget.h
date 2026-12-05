@@ -138,6 +138,14 @@ void zathura_page_widget_point_to_page(ZathuraPageWidget* widget, double x, doub
 void zathura_page_widget_set_flash(ZathuraPageWidget* widget, girara_list_t* flash);
 
 /**
+ * Set the sentence that the reading guide highlights.
+ * @param widget the widget
+ * @param reading list of rectangles in page coordinates, or NULL. The widget
+ *   takes ownership of the list.
+ */
+void zathura_page_widget_set_reading(ZathuraPageWidget* widget, girara_list_t* reading);
+
+/**
  * Get the labels the widget draws.
  * @param widget the widget
  * @return list of zathura_page_widget_label_t owned by the widget, or NULL
