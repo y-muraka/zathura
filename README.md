@@ -4,31 +4,38 @@ zathura - a document viewer
 zathura is a highly customizable and functional document viewer based on the
 girara user interface library and several document libraries.
 
-読書ガイド付きの改造版 (reading-guide ブランチ)
-----------------------------------------------
+Reading guide fork (reading-guide branch)
+-----------------------------------------
 
-このブランチは、文書を開いたときに 1 文だけを緑でハイライトする「読書ガイド」
-を本家の zathura に追加したものです。
+English | [日本語](README.ja.md)
 
-| キー | 動作 |
-|------|------|
-| `)`  | 次の文へ (`5)` のように回数を指定できます) |
-| `(`  | 前の文へ |
-| `gs` | ハイライトの表示 / 非表示 |
+This fork adds a *reading guide* to zathura: when a document is opened, one
+sentence is highlighted in green to make the text easier to follow.
 
-`zathurarc` では `set reading-guide false` で起動時のハイライトを止め、
-`set reading-guide-color "rgba(0,200,0,0.3)"` で色を変えられます。
+![zathura with one sentence highlighted in green](doc/images/reading-guide-en.png)
 
-### 他の PC に入れる手順 (macOS / Homebrew)
+| Key  | Action |
+|------|--------|
+| `)`  | Next sentence (takes a count, e.g. `5)`) |
+| `(`  | Previous sentence |
+| `gs` | Show / hide the highlight |
 
-以下は 1 台の Mac で行った手順をまとめたもので、他の環境では未検証です。
+In `zathurarc`, `set reading-guide false` turns off the highlight on opening,
+and `set reading-guide-color "rgba(0,200,0,0.3)"` changes its color.
 
-1. 依存ライブラリを入れます。足りないものがあれば `meson setup` が名前を
-   表示します。
+Sentences are taken from the text layout of the page. They end at full stops,
+question and exclamation marks, at `。！？．`, at empty lines, at larger line
+distances and where the size of the text changes.
+
+### Installing on another machine (macOS / Homebrew)
+
+These steps were collected on one Mac and have not been tested elsewhere.
+
+1. Install the dependencies. If something is missing, `meson setup` names it.
 
        brew install meson ninja pkg-config gettext gtk4 girara json-glib libmagic sqlite xxhash poppler
 
-2. この改造版の本体をビルドして入れます。
+2. Build and install this fork.
 
        git clone -b reading-guide https://github.com/y-muraka/zathura.git
        cd zathura
@@ -37,7 +44,7 @@ girara user interface library and several document libraries.
        meson install -C build
        cd ..
 
-3. PDF プラグインを、入れた本体に合わせてビルドして入れます。
+3. Build and install the PDF plugin against the installed zathura.
 
        git clone https://github.com/pwmt/zathura-pdf-poppler.git
        cd zathura-pdf-poppler
@@ -45,29 +52,29 @@ girara user interface library and several document libraries.
        ninja -C build
        meson install -C build
 
-4. コマンドとして使えるようにリンクを張ります。Homebrew 版の zathura が
-   入っている場合は、先に `brew uninstall --ignore-dependencies zathura` で
-   外してください (`sphinx-doc` などが自動で一緒に消えることがあります)。
+4. Link the command into your `PATH`. If zathura from Homebrew is installed,
+   remove it first with `brew uninstall --ignore-dependencies zathura` (this
+   can also remove packages such as `sphinx-doc` that were pulled in with it).
 
        ln -s $HOME/zathura-install/bin/zathura /opt/homebrew/bin/zathura
 
-`zathura --version` に `(plugin) pdf-poppler` の行が出れば成功です。
+The installation worked if `zathura --version` lists `(plugin) pdf-poppler`.
 
-### Linux の場合
+### Linux
 
-流れは同じで、手順 1 をディストリビューションのパッケージ (gtk4、girara、
-poppler-glib などの開発用パッケージ) に置き換えます。
+The steps are the same, with step 1 replaced by your distribution's
+development packages (gtk4, girara, poppler-glib and so on).
 
-* girara は 2026.07.07 以上が必要です。パッケージの版が古い場合は girara も
-  ソースから入れてください。
-* 手順 3 の `lib/pkgconfig` は、環境によって `lib64/pkgconfig` や
-  `lib/x86_64-linux-gnu/pkgconfig` になります。
+* girara 2026.07.07 or later is required. If your distribution ships an older
+  version, install girara from source as well.
+* Depending on the system, `lib/pkgconfig` in step 3 is `lib64/pkgconfig` or
+  `lib/x86_64-linux-gnu/pkgconfig`.
 
-### 設定と更新
+### Configuration and updates
 
-* 色やキーを変えている場合は `~/.config/zathura/zathurarc` もコピーします。
-* 改造が更新されたら、`zathura` ディレクトリで `git pull` し、
-  `ninja -C build && meson install -C build` を実行します。
+* If you changed colors or keys, copy `~/.config/zathura/zathurarc` as well.
+* To update, run `git pull` in the `zathura` directory, then
+  `ninja -C build && meson install -C build`.
 
 Requirements
 ------------
