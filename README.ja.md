@@ -7,7 +7,7 @@ zathura - 読書ガイド付きの改造版
 を本家の [zathura](https://github.com/pwmt/zathura) に追加したものです
 (`reading-guide` ブランチ)。
 
-![1 文が緑でハイライトされた zathura の画面](doc/images/reading-guide-ja.png)
+![1 文ずつ緑のハイライトが進んでいく zathura の画面](doc/images/reading-guide-ja.gif)
 
 使い方
 ------

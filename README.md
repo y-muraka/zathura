@@ -12,7 +12,7 @@ English | [日本語](README.ja.md)
 This fork adds a *reading guide* to zathura: when a document is opened, one
 sentence is highlighted in green to make the text easier to follow.
 
-![zathura with one sentence highlighted in green](doc/images/reading-guide-en.png)
+![zathura highlighting one sentence in green and moving on sentence by sentence](doc/images/reading-guide-en.gif)
 
 | Key  | Action |
 |------|--------|
