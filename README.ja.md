@@ -24,8 +24,8 @@ zathura - 読書ガイド付きの改造版
 文はページの文字の配置から取り出されます。ピリオド・疑問符・感嘆符、
 `。！？．`、空行、行間の広がり、文字の大きさの変化で文が区切られます。
 
-他の PC に入れる手順 (macOS / Homebrew)
----------------------------------------
+インストール (macOS / Homebrew)
+-------------------------------
 
 以下は 1 台の Mac で行った手順をまとめたもので、他の環境では未検証です。
 
@@ -59,15 +59,67 @@ zathura - 読書ガイド付きの改造版
 
 `zathura --version` に `(plugin) pdf-poppler` の行が出れば成功です。
 
-### Linux の場合
+インストール (Linux / Ubuntu・Debian)
+------------------------------------
 
-流れは同じで、手順 1 をディストリビューションのパッケージ (gtk4、girara、
-poppler-glib などの開発用パッケージ) に置き換えます。
+以下は Ubuntu 26.04 の 1 台で行った手順をまとめたもので、他の環境では未検証です。
+他のディストリビューションでは、手順 1 を対応する開発用パッケージに置き換えます。
 
-* girara は 2026.07.07 以上が必要です。パッケージの版が古い場合は girara も
-  ソースから入れてください。
-* 手順 3 の `lib/pkgconfig` は、環境によって `lib64/pkgconfig` や
-  `lib/x86_64-linux-gnu/pkgconfig` になります。
+1. 依存ライブラリを入れます。足りないものがあれば `meson setup` が名前を
+   表示します。PDF プラグインには `libpoppler-glib-dev` が必要です
+   (`libpoppler-dev` だけでは足りません)。
+
+       sudo apt install git meson ninja-build pkg-config gettext libgtk-4-dev libjson-glib-dev libmagic-dev libsqlite3-dev libxxhash-dev libpoppler-glib-dev
+
+2. girara をソースからビルドして入れます。この改造版には girara 2026.07.07
+   以上が必要で、Ubuntu の `libgirara-dev` はそれより古いためです。
+
+       git clone https://github.com/pwmt/girara.git
+       cd girara
+       meson setup build --prefix=$HOME/zathura-install
+       ninja -C build
+       meson install -C build
+       cd ..
+
+3. 入れた girara を `pkg-config` が見つけられるようにします。手順 4・5 と
+   同じ端末で実行してください。これがないと `meson setup` がシステムの古い
+   girara を見つけて `Invalid version, need 'girara' ['>=2026.07.07']` で
+   止まります。
+
+       export PKG_CONFIG_PATH=$HOME/zathura-install/lib/x86_64-linux-gnu/pkgconfig
+
+   ディストリビューションによっては `lib64/pkgconfig` や `lib/pkgconfig` に
+   なります。場所は `find ~/zathura-install -name girara.pc` で確認できます。
+
+4. この改造版の本体をビルドして入れます。`-Dshell-completions=disabled` を
+   付けないと、補完ファイルを `/usr/share` に入れようとして権限エラーで
+   止まります。
+
+       git clone -b reading-guide https://github.com/y-muraka/zathura.git
+       cd zathura
+       meson setup build --prefix=$HOME/zathura-install -Dmanpages=disabled -Dshell-completions=disabled
+       ninja -C build
+       meson install -C build
+       cd ..
+
+5. PDF プラグインを、入れた本体に合わせてビルドして入れます。
+
+       git clone https://github.com/pwmt/zathura-pdf-poppler.git
+       cd zathura-pdf-poppler
+       meson setup build --prefix=$HOME/zathura-install
+       ninja -C build
+       meson install -C build
+
+6. zathura は実行時に `~/zathura-install` の girara を使うので、
+   `~/.bashrc` にエイリアスを追加し、新しい端末を開きます
+   (または `source ~/.bashrc` を実行します)。
+
+       alias zathura='LD_LIBRARY_PATH=$HOME/zathura-install/lib/x86_64-linux-gnu ~/zathura-install/bin/zathura'
+
+   エイリアスが効くのは端末で `zathura` と打ったときだけです。
+   ファイルマネージャーからは、入っていればシステムの zathura が開きます。
+
+`zathura --version` に `(plugin) pdf-poppler` の行が出れば成功です。
 
 ### 設定と更新
 
